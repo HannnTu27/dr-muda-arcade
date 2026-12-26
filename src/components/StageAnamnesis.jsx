@@ -29,10 +29,10 @@ export function StageAnamnesis({
   geminiApiKey,
   geminiModel,
   onOpenAiSettings,
+  onToggleChatLog,
   onNext
 }) {
   const [input, setInput] = useState('');
-  const [showTranscript, setShowTranscript] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [lastError, setLastError] = useState('');
   const inputRef = useRef(null);
@@ -124,11 +124,8 @@ export function StageAnamnesis({
           <button
             type="button"
             className="icon-btn slim"
-            onClick={() => {
-              sfx.paper();
-              setShowTranscript((s) => !s);
-            }}
-            title="Lihat transkrip percakapan"
+            onClick={() => onToggleChatLog?.()}
+            title="Buka Log Chat di panel kanan"
           >
             <FileText size={12} /> {qCount}
           </button>
@@ -147,22 +144,6 @@ export function StageAnamnesis({
       {lastError && (
         <div className="helper-note" style={{ borderLeftColor: '#b91c1c', background: '#fef2f2', color: '#7f1d1d', padding: '4px 8px', fontSize: 11 }}>
           {lastError}
-        </div>
-      )}
-
-      {/* Toggleable Transcript Drawer (opens above input) */}
-      {showTranscript && (
-        <div className="transcript-drawer slim">
-          {messages
-            .filter((m) => m.role === 'doctor' || m.role === 'patient')
-            .map((m, i) => (
-              <div key={i} className="transcript-line">
-                <strong style={{ color: m.role === 'doctor' ? '#0284c7' : '#b45309' }}>
-                  {m.role === 'doctor' ? 'Dokter:' : `${patientCase.patient.name}:`}
-                </strong>
-                <span>{m.text}</span>
-              </div>
-            ))}
         </div>
       )}
 

@@ -667,93 +667,11 @@ export default function App() {
         />
       )}
 
-      {/* SCREEN: PLAYING (FULLSCREEN IMMERSIVE CLINIC + FLOATING UI OVERLAYS) */}
+      {/* SCREEN: PLAYING (3-COLUMN LAYOUT: PERMANENT SIDE PANELS + EXACT UNCROPPED 16:9 CLINIC ROOM + ANAMNESIS CONSOLE) */}
       {screen === 'playing' && currentCase && (
-        <main className={`fullscreen-stage ${shaking ? 'shake' : ''}`}>
-          {/* Exact 16:9 Clinic Room Stage (keeps all 11 Asset Builder Game hotspots 100% aligned!) */}
-          <div className="fullscreen-bg-layer">
-            <div className="room-stage-16x9">
-              <PixelClinicRoom isHardcore={isHardcore} />
-
-              {/* Single Centered Patient Seated Behind the Desk (hidden while waiting to call next patient) */}
-              {!waitingForNextPatient && (
-                <div
-                  key={currentCase.id + '-' + queueIndex}
-                  className={`fullscreen-patient-wrap phase-${patientPhase} ${patientOnBed ? 'on-exam-bed' : ''}`}
-                >
-                  <PatientPortrait
-                    patient={{
-                      ...currentCase.patient,
-                      id: currentCase.id,
-                      expression: liveMood || currentCase.patient.expression
-                    }}
-                    pulse={isTypingSpeech}
-                    isHardcore={isHardcore}
-                  />
-                </div>
-              )}
-
-              {/* 11 Interactive Room Object Hotspots from Asset Builder Game */}
-              {activeTab === 'anamnesis' && (
-                <RoomHotspots
-                  isHardcore={isHardcore}
-                  recommendedStage={recommendedStage}
-                  highlightedStage={highlightedStage}
-                  unlockedStages={unlockedStages}
-                  waitingForNextPatient={waitingForNextPatient}
-                  liveState={{
-                    prescribedCount: prescribedMeds.length,
-                    labCount: selectedLabs.length,
-                    hasDx: diagnosisText.trim().length > 2,
-                    patientName: currentCase.patient.name
-                  }}
-                  onSelectHotspot={handleSelectHotspot}
-                />
-              )}
-
-              {/* Atmospheric Sunrays & Floating Dust Motes Ambience (jendela nako di kanan) */}
-              <div className="room-ambience-layer from-right" aria-hidden="true">
-                <div className="sunray ray-1" />
-                <div className="sunray ray-2" />
-                <div className="sunray ray-3" />
-                <div className="dust-field">
-                  {Array.from({ length: 18 }, (_, i) => (
-                    <span
-                      key={i}
-                      className="dust-mote"
-                      style={{
-                        left: `${32 + ((i * 19) % 62)}%`,
-                        top: `${10 + ((i * 13) % 68)}%`,
-                        width: `${2.5 + (i % 3) * 1.4}px`,
-                        height: `${2.5 + (i % 3) * 1.4}px`,
-                        animationDelay: `${-(i * 0.85)}s`,
-                        animationDuration: `${7 + (i % 5) * 2.2}s`
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {toastMsg && <div className="serve-toast">{toastMsg}</div>}
-
-          {/* COLLAPSIBLE LEFT EDGE TAB + DRAWER (Kartu Pasien & Tahap Layanan) */}
-          <button
-            type="button"
-            className={`edge-drawer-tab left ${leftOpen ? 'open' : ''}`}
-            onClick={() => {
-              sfx.drawerSlide();
-              setLeftOpen((o) => !o);
-            }}
-            title={leftOpen ? 'Tutup Panel Pasien' : 'Buka Kartu Pasien & Tahap Layanan'}
-          >
-            <UserRound size={14} />
-            <span>Pasien</span>
-            {leftOpen ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
-          </button>
-
-          <aside className={`side-pane left-pane collapsible-drawer left ${leftOpen ? 'open' : ''}`}>
+        <main className={`fullscreen-stage clinic-three-col ${shaking ? 'shake' : ''}`}>
+          {/* LEFT PERMANENT SIDE PANEL (Kartu Pasien & Tahap Layanan) */}
+          <aside className="side-pane left-pane permanent-side-col left">
             {!isPractice && (
               <div className="patience-bar-wrap glass-card">
                 <div className="patience-bar-top">
@@ -867,22 +785,161 @@ export default function App() {
             )}
           </aside>
 
-          {/* COLLAPSIBLE RIGHT EDGE TAB + DRAWER (Catatan Anamnesis & Ringkasan Nampan) */}
-          <button
-            type="button"
-            className={`edge-drawer-tab right ${rightOpen ? 'open' : ''}`}
-            onClick={() => {
-              sfx.drawerSlide();
-              setRightOpen((o) => !o);
-            }}
-            title={rightOpen ? 'Tutup Catatan' : 'Buka Catatan Klinis & Ringkasan Nampan'}
-          >
-            {rightOpen ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-            <FileText size={14} />
-            <span>Catatan ({discoveredTopics.length}/{currentCase.topics.length})</span>
-          </button>
+          {/* CENTER COLUMN: Exact 16:9 Uncropped Clinic Room + Dedicated Anamnesis Console Below */}
+          <div className="center-clinic-col">
+            <div className="clinic-room-viewport">
+              <div className="room-stage-16x9">
+                <PixelClinicRoom isHardcore={isHardcore} />
 
-          <aside className={`side-pane right-pane collapsible-drawer right ${rightOpen ? 'open' : ''}`}>
+                {/* Single Centered Patient Seated Behind the Desk (hidden while waiting to call next patient) */}
+                {!waitingForNextPatient && (
+                  <div
+                    key={currentCase.id + '-' + queueIndex}
+                    className={`fullscreen-patient-wrap phase-${patientPhase} ${patientOnBed ? 'on-exam-bed' : ''}`}
+                  >
+                    <PatientPortrait
+                      patient={{
+                        ...currentCase.patient,
+                        id: currentCase.id,
+                        expression: liveMood || currentCase.patient.expression
+                      }}
+                      pulse={isTypingSpeech}
+                      isHardcore={isHardcore}
+                    />
+                  </div>
+                )}
+
+                {/* 11 Interactive Room Object Hotspots from Asset Builder Game */}
+                {activeTab === 'anamnesis' && (
+                  <RoomHotspots
+                    isHardcore={isHardcore}
+                    recommendedStage={recommendedStage}
+                    highlightedStage={highlightedStage}
+                    unlockedStages={unlockedStages}
+                    waitingForNextPatient={waitingForNextPatient}
+                    liveState={{
+                      prescribedCount: prescribedMeds.length,
+                      labCount: selectedLabs.length,
+                      hasDx: diagnosisText.trim().length > 2,
+                      patientName: currentCase.patient.name
+                    }}
+                    onSelectHotspot={handleSelectHotspot}
+                  />
+                )}
+
+                {/* Atmospheric Sunrays & Floating Dust Motes Ambience (jendela nako di kanan) */}
+                <div className="room-ambience-layer from-right" aria-hidden="true">
+                  <div className="sunray ray-1" />
+                  <div className="sunray ray-2" />
+                  <div className="sunray ray-3" />
+                  <div className="dust-field">
+                    {Array.from({ length: 18 }, (_, i) => (
+                      <span
+                        key={i}
+                        className="dust-mote"
+                        style={{
+                          left: `${32 + ((i * 19) % 62)}%`,
+                          top: `${10 + ((i * 13) % 68)}%`,
+                          width: `${2.5 + (i % 3) * 1.4}px`,
+                          height: `${2.5 + (i % 3) * 1.4}px`,
+                          animationDelay: `${-(i * 0.85)}s`,
+                          animationDuration: `${7 + (i % 5) * 2.2}s`
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {toastMsg && <div className="serve-toast">{toastMsg}</div>}
+
+              {waitingForNextPatient && (
+                <div className="center-floating-layer waiting-only">
+                  <div className="waiting-door-banner">
+                    <strong>RUANG PERIKSA KOSONG</strong>
+                    <span>Klik <b>PINTU</b> di sisi kiri untuk memanggil pasien berikutnya!</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* DEDICATED ANAMNESIS CONSOLE (fills space below the exact 16:9 room — zero crop, zero overlap!) */}
+            <div className="anamnesis-bottom-tray">
+              {waitingForNextPatient ? (
+                <div className="anamnesis-waiting-strip">
+                  🚪 Ruang kosong — klik <strong>PINTU</strong> di kiri ruangan untuk memanggil pasien berikutnya.
+                </div>
+              ) : (
+                <div className="desk-folder center-bottom-deck glass-deck compact-chat-dock non-blocking-dock anamnesis-wide-dock">
+                  {/* Patient Speech Bubble positioned inside the Anamnesis Dock */}
+                  <div
+                    className={`patient-speech-bubble semi3d-bubble dock-speech-bubble ${isTypingSpeech ? 'typing-clickable' : ''}`}
+                    onClick={skipTypewriter}
+                    title={isTypingSpeech ? 'Klik untuk langsung tampilkan semua teks' : undefined}
+                  >
+                    <div className="semi3d-speaker-tag">
+                      <span>
+                        {currentCase.patient.name}
+                        {patientOnBed ? ' • Di Bed Periksa' : ''}
+                        {handsWashed ? ' • 🧼' : ''}
+                      </span>
+                      <span>
+                        {isTypingSpeech ? 'Klik untuk lewati ▸' : geminiApiKey ? '✦ AI Gemini' : 'Mode Offline'}
+                      </span>
+                    </div>
+                    “{typedSpeech}
+                    {isTypingSpeech ? <span className="type-caret">▍</span> : '”'}
+                  </div>
+
+                  <StageAnamnesis
+                    patientCase={currentCase}
+                    messages={messages}
+                    discoveredTopics={discoveredTopics}
+                    clinicalNotes={clinicalNotes}
+                    liveMood={liveMood}
+                    onAddExchange={handleAddExchange}
+                    onMoodChange={setLiveMood}
+                    isHardcore={isHardcore}
+                    isPractice={isPractice}
+                    geminiApiKey={geminiApiKey}
+                    geminiModel={geminiModel}
+                    onOpenAiSettings={() => setShowAiModal(true)}
+                    onToggleChatLog={() => {
+                      sfx.paper();
+                      document.getElementById('side-chat-log-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }}
+                    onNext={() => handleStageButtonClick('pf')}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT PERMANENT SIDE PANEL (Log Chat, Catatan Anamnesis, Temuan Klinis & Ringkasan) */}
+          <aside className="side-pane right-pane permanent-side-col right">
+            <div id="side-chat-log-card" className="side-card glass-card">
+              <div className="side-card-title">
+                <span>Log Chat</span>
+                <span className="pill pill-slate">
+                  {messages.filter((m) => m.role === 'doctor' || m.role === 'patient').length}
+                </span>
+              </div>
+              {messages.filter((m) => m.role === 'doctor' || m.role === 'patient').length > 0 ? (
+                <div className="side-chat-log">
+                  {messages
+                    .filter((m) => m.role === 'doctor' || m.role === 'patient')
+                    .map((m, i) => (
+                      <div key={i} className={`side-chat-entry ${m.role}`}>
+                        <strong>{m.role === 'doctor' ? 'Dokter' : currentCase.patient.name}:</strong>{' '}
+                        <span>{m.text}</span>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <p className="right-empty">Belum ada percakapan.</p>
+              )}
+            </div>
+
             <div className="side-card glass-card">
               <div className="side-card-title">
                 <span>Catatan Anamnesis</span>
@@ -973,58 +1030,6 @@ export default function App() {
               )}
             </div>
           </aside>
-
-          {/* CENTER FLOATING SPEECH BUBBLE (TOP) + NON-BLOCKING CHAT DOCK (BOTTOM) */}
-          <div className="center-floating-layer">
-            {waitingForNextPatient ? (
-              <div className="waiting-door-banner">
-                <strong>RUANG PERIKSA KOSONG</strong>
-                <span>Klik <b>PINTU</b> di sisi kiri untuk memanggil pasien berikutnya!</span>
-              </div>
-            ) : (
-              <div className="semi3d-speech-wrap fullscreen-speech">
-                <div
-                  className={`patient-speech-bubble semi3d-bubble ${isTypingSpeech ? 'typing-clickable' : ''}`}
-                  onClick={skipTypewriter}
-                  title={isTypingSpeech ? 'Klik untuk langsung tampilkan semua teks' : undefined}
-                >
-                  <div className="semi3d-speaker-tag">
-                    <span>
-                      {currentCase.patient.name}
-                      {patientOnBed ? ' • Di Bed Periksa' : ''}
-                      {handsWashed ? ' • 🧼' : ''}
-                    </span>
-                    <span>
-                      {isTypingSpeech ? 'Klik untuk lewati ▸' : geminiApiKey ? '✦ AI Gemini' : 'Mode Offline'}
-                    </span>
-                  </div>
-                  “{typedSpeech}
-                  {isTypingSpeech ? <span className="type-caret">▍</span> : '”'}
-                </div>
-              </div>
-            )}
-
-            {/* Compact Non-Blocking Anamnesis Chat Bar (hidden while waiting at door) */}
-            {activeTab === 'anamnesis' && !waitingForNextPatient && (
-              <div className="desk-folder center-bottom-deck glass-deck compact-chat-dock non-blocking-dock">
-                <StageAnamnesis
-                  patientCase={currentCase}
-                  messages={messages}
-                  discoveredTopics={discoveredTopics}
-                  clinicalNotes={clinicalNotes}
-                  liveMood={liveMood}
-                  onAddExchange={handleAddExchange}
-                  onMoodChange={setLiveMood}
-                  isHardcore={isHardcore}
-                  isPractice={isPractice}
-                  geminiApiKey={geminiApiKey}
-                  geminiModel={geminiModel}
-                  onOpenAiSettings={() => setShowAiModal(true)}
-                  onNext={() => handleStageButtonClick('pf')}
-                />
-              </div>
-            )}
-          </div>
 
           {/* CLINICAL ACTION MODAL OVERLAY (Triggered by clicking Room Objects!) */}
           {activeTab !== 'anamnesis' && (

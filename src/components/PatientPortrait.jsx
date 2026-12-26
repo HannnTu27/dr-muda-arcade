@@ -317,10 +317,28 @@ function drawAnimePixelCharacter(ctx, patient, isHardcore, isBlinking) {
   }
 }
 
+// Map clinical case IDs to curated transparent anime pixel-art patient sprites
+const SPRITE_FILE_BY_CASE = {
+  ispa_viral: 'ispa_viral',
+  dbd_grade2: 'fever_chills',
+  malaria: 'fever_chills',
+  dss_syok_dengue: 'fever_chills',
+  tifoid: 'tired_glasses',
+  apendisitis: 'tired_glasses',
+  tb_paru: 'tired_glasses',
+  skabies: 'tired_glasses',
+  konjungtivitis_bakterial: 'tired_glasses',
+  kll_fraktur_terbuka: 'trauma_injured',
+  begal_luka_bacok: 'trauma_injured',
+  klitih_luka_sayat: 'trauma_injured',
+  hipertensi: 'hipertensi'
+};
+
 export function PatientPortrait({ patient, pulse = false, isHardcore = false }) {
   const { id } = patient;
   const canvasRef = useRef(null);
-  const customSrc = id ? `${import.meta.env.BASE_URL}assets/patients/${id}.png` : '';
+  const spriteKey = id ? SPRITE_FILE_BY_CASE[id] || id : '';
+  const customSrc = spriteKey ? `${import.meta.env.BASE_URL}assets/patients/${spriteKey}.png` : '';
   const [hasCustomSprite, setHasCustomSprite] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
 

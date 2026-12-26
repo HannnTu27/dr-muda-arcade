@@ -19,115 +19,111 @@ export function MenuScreen({
   const isHardcore = facility === 'hardcore';
   const activeDayInfo = STORY_DAYS.find((d) => d.day === selectedDay);
 
+  const handleSelectMode = (nextMode) => {
+    sfx.click();
+    setMode(nextMode);
+  };
+
   return (
     <div className="menu-screen menu-hero-screen">
-      {/* Fullscreen Illustrated Main Menu Backdrop (Title + Doctor stay clear!) */}
+      {/* Fullscreen Illustrated Waiting Room Backdrop */}
       <img
         src={`${import.meta.env.BASE_URL}assets/main_menu_bg.jpg`}
         alt="Dokter Umum Simulator — Ruang Tunggu Klinik"
         className="menu-hero-bg"
         draggable="false"
       />
-      <div className="menu-hero-vignette" aria-hidden="true" />
 
-      {/* Compact Pixel Skeuomorphic Control Panel docked Bottom-Left */}
-      <div className={`menu-panel-dock ${isHardcore ? 'theme-hardcore' : ''}`}>
-        <div className="menu-dock-section">
-          <div className="menu-section-title">1. Lokasi Praktek</div>
-          <div className="selector-grid-2">
-            <button
-              type="button"
-              className={`select-card compact ${facility === 'normal' ? 'active' : ''}`}
-              onClick={() => {
-                sfx.click();
-                setFacility('normal');
+      {/* Subtle Atmospheric Sunbeams & Floating Dust Motes on Menu */}
+      <div className="room-ambience-layer from-right menu-ambience" aria-hidden="true">
+        <div className="sunray ray-1" />
+        <div className="sunray ray-2" />
+        <div className="dust-field">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span
+              key={i}
+              className="dust-mote"
+              style={{
+                left: `${24 + ((i * 21) % 58)}%`,
+                top: `${16 + ((i * 15) % 62)}%`,
+                width: `${2.5 + (i % 3) * 1.2}px`,
+                height: `${2.5 + (i % 3) * 1.2}px`,
+                animationDelay: `${-(i * 0.9)}s`,
+                animationDuration: `${7 + (i % 4) * 2.2}s`
               }}
-            >
-              <div className="select-card-head">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Stethoscope size={14} color="#0f766e" /> Klinik Pratama
-                </span>
-                <span className="pill pill-green">Normal</span>
-              </div>
-              <p>Alat &amp; lab lengkap, stok Fornas penuh.</p>
-            </button>
+            />
+          ))}
+        </div>
+      </div>
 
-            <button
-              type="button"
-              className={`select-card compact ${facility === 'hardcore' ? 'active hc' : ''}`}
-              onClick={() => {
-                sfx.click();
-                setFacility('hardcore');
-              }}
-            >
-              <div className="select-card-head">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <ShieldAlert size={14} color="#b91c1c" /> Puskesmas Terpencil
-                </span>
-                <span className="pill pill-red">×1.3</span>
-              </div>
-              <p>Stok terbatas, logat daerah, bonus skor ×1.3!</p>
-            </button>
-          </div>
+      {/* Clean Indie Game Title Menu Rail (Left-Bottom, zero form clutter!) */}
+      <div className={`indie-menu-rail ${isHardcore ? 'theme-hardcore' : ''}`}>
+        {/* Facility Toggle Switch */}
+        <div className="indie-facility-switch" role="group" aria-label="Lokasi Praktek">
+          <button
+            type="button"
+            className={`indie-loc-btn ${!isHardcore ? 'active' : ''}`}
+            onClick={() => {
+              sfx.click();
+              setFacility('normal');
+            }}
+          >
+            <Stethoscope size={13} />
+            <span>Klinik Pratama</span>
+          </button>
+          <button
+            type="button"
+            className={`indie-loc-btn hc ${isHardcore ? 'active' : ''}`}
+            onClick={() => {
+              sfx.click();
+              setFacility('hardcore');
+            }}
+          >
+            <ShieldAlert size={13} />
+            <span>Terpencil ×1.3</span>
+          </button>
         </div>
 
-        <div className="menu-dock-section">
-          <div className="menu-section-title">2. Mode Permainan</div>
-          <div className="selector-grid-3">
-            <button
-              type="button"
-              className={`select-card compact ${mode === 'story' ? `active ${isHardcore ? 'hc' : ''}` : ''}`}
-              onClick={() => {
-                sfx.click();
-                setMode('story');
-              }}
-            >
-              <div className="select-card-head">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Flame size={13} /> Story
-                </span>
-                <span className="pill pill-amber">4 Hari</span>
-              </div>
-              <p>Jaga harian + timer &amp; 3 SIP.</p>
-            </button>
+        {/* Classic Vertical Indie Arcade Mode Buttons */}
+        <nav className="indie-mode-stack" aria-label="Pilih Mode">
+          <button
+            type="button"
+            className={`indie-menu-item ${mode === 'story' ? 'active' : ''}`}
+            onClick={() => handleSelectMode('story')}
+          >
+            <span className="indie-cursor">▸</span>
+            <Flame size={15} />
+            <span className="indie-item-label">STORY SHIFT</span>
+            <span className="indie-item-tag">HARI {selectedDay}/4</span>
+          </button>
 
-            <button
-              type="button"
-              className={`select-card compact ${mode === 'endless' ? `active ${isHardcore ? 'hc' : ''}` : ''}`}
-              onClick={() => {
-                sfx.click();
-                setMode('endless');
-              }}
-            >
-              <div className="select-card-head">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <InfinityIcon size={13} /> Endless
-                </span>
-                <span className="pill pill-red">Rush</span>
-              </div>
-              <p>{ALL_CASES.length} kasus acak kejar combo.</p>
-            </button>
+          <button
+            type="button"
+            className={`indie-menu-item ${mode === 'endless' ? 'active' : ''}`}
+            onClick={() => handleSelectMode('endless')}
+          >
+            <span className="indie-cursor">▸</span>
+            <InfinityIcon size={15} />
+            <span className="indie-item-label">ENDLESS RUSH</span>
+            <span className="indie-item-tag">{ALL_CASES.length} KASUS</span>
+          </button>
 
-            <button
-              type="button"
-              className={`select-card compact ${mode === 'practice' ? `active ${isHardcore ? 'hc' : ''}` : ''}`}
-              onClick={() => {
-                sfx.click();
-                setMode('practice');
-              }}
-            >
-              <div className="select-card-head">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <BookOpen size={13} /> Latihan
-                </span>
-                <span className="pill pill-teal">Santai</span>
-              </div>
-              <p>Tanpa timer &amp; bebas kategori.</p>
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`indie-menu-item ${mode === 'practice' ? 'active' : ''}`}
+            onClick={() => handleSelectMode('practice')}
+          >
+            <span className="indie-cursor">▸</span>
+            <BookOpen size={15} />
+            <span className="indie-item-label">MODE LATIHAN</span>
+            <span className="indie-item-tag">SANTAI</span>
+          </button>
+        </nav>
 
-          {mode === 'story' && (
-            <div className="practice-filter-row" style={{ marginTop: 7 }}>
+        {/* Contextual Sub-Bar (Only shows Day picker or Category picker when relevant) */}
+        {mode === 'story' && (
+          <div className="indie-sub-strip">
+            <div className="indie-day-row">
               {STORY_DAYS.map((d) => (
                 <button
                   key={d.day}
@@ -138,17 +134,17 @@ export function MenuScreen({
                     setSelectedDay(d.day);
                   }}
                 >
-                  Hari {d.day}
+                  H{d.day}
                 </button>
               ))}
-              {activeDayInfo && (
-                <span className="menu-day-desc">{activeDayInfo.title}</span>
-              )}
             </div>
-          )}
+            {activeDayInfo && <div className="indie-sub-caption">{activeDayInfo.title}</div>}
+          </div>
+        )}
 
-          {mode === 'practice' && (
-            <div className="practice-filter-row" style={{ marginTop: 7 }}>
+        {mode === 'practice' && (
+          <div className="indie-sub-strip">
+            <div className="indie-day-row">
               <button
                 type="button"
                 className={`chip-btn ${practiceCategory === 'all' ? 'active' : ''}`}
@@ -157,42 +153,39 @@ export function MenuScreen({
                   setPracticeCategory('all');
                 }}
               >
-                Semua ({ALL_CASES.length})
+                Semua
               </button>
-              {Object.values(CASE_CATEGORIES).map((cat) => {
-                const count = ALL_CASES.filter((c) => c.category === cat.id).length;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    className={`chip-btn ${practiceCategory === cat.id ? 'active' : ''}`}
-                    onClick={() => {
-                      sfx.click();
-                      setPracticeCategory(cat.id);
-                    }}
-                  >
-                    {cat.label} ({count})
-                  </button>
-                );
-              })}
+              {Object.values(CASE_CATEGORIES).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`chip-btn ${practiceCategory === cat.id ? 'active' : ''}`}
+                  onClick={() => {
+                    sfx.click();
+                    setPracticeCategory(cat.id);
+                  }}
+                >
+                  {cat.label}
+                </button>
+              ))}
             </div>
-          )}
-        </div>
-
-        <div className="start-bar menu-dock-footer">
-          <div className="menu-best-pill">
-            <Trophy size={13} color="#b45309" />
-            <span>Best Endless: <strong>{bestScore}</strong></span>
           </div>
+        )}
 
+        {/* Primary Play CTA + Best Score */}
+        <div className="indie-start-row">
           <button
             type="button"
-            className={`btn-primary ${isHardcore ? 'hardcore' : ''}`}
+            className={`btn-primary indie-play-btn ${isHardcore ? 'hardcore' : ''}`}
             onClick={onStart}
           >
-            <Play size={15} fill="currentColor" />
-            MULAI JAGA {isHardcore ? 'TERPENCIL' : 'KLINIK'}
+            <Play size={16} fill="currentColor" />
+            <span>BUKA PRAKTIK</span>
           </button>
+          <div className="menu-best-pill" title="Skor Terbaik Endless Rush">
+            <Trophy size={13} color="#b45309" />
+            <strong>{bestScore}</strong>
+          </div>
         </div>
       </div>
     </div>
