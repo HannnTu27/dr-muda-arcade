@@ -1,30 +1,53 @@
-// Web Audio API procedural clinic SFX + looping Clinic Waiting Room BGM (100% offline)
+// Web Audio API procedural clinic SFX + Dual-Track Looping BGM (Menu vs Clinic)
 let audioCtx = null;
 let muted = false;
 let bgmAudio = null;
 let bgmWanted = false;
+let currentTrack = 'menu';
 
-function getBgm() {
+const BGM_TRACKS = {
+  menu: () => `${import.meta.env.BASE_URL}assets/audio/clinic_bgm.mp4`,
+  clinic: () => `${import.meta.env.BASE_URL}assets/audio/clinic_office_bgm.mp4`
+};
+
+function getBgm(track = currentTrack) {
   if (typeof Audio === 'undefined') return null;
+  const targetSrc = (BGM_TRACKS[track] || BGM_TRACKS.menu)();
   if (!bgmAudio) {
-    bgmAudio = new Audio(`${import.meta.env.BASE_URL}assets/audio/clinic_bgm.mp4`);
+    bgmAudio = new Audio(targetSrc);
     bgmAudio.loop = true;
     bgmAudio.volume = 0.28;
     bgmAudio.preload = 'auto';
+    bgmAudio.dataset.track = track;
+  } else if (bgmAudio.dataset.track !== track) {
+    bgmAudio.pause();
+    bgmAudio.src = targetSrc;
+    bgmAudio.currentTime = 0;
+    bgmAudio.dataset.track = track;
   }
   return bgmAudio;
 }
 
 export const bgm = {
-  start() {
+  start(track) {
+    if (track) currentTrack = track;
     bgmWanted = true;
     if (muted) return;
-    const el = getBgm();
+    const el = getBgm(currentTrack);
     if (!el) return;
     if (el.paused) {
       el.play().catch(() => {
         // Autoplay blocked until first user gesture
       });
+    }
+  },
+  setTrack(track) {
+    if (!BGM_TRACKS[track]) return;
+    currentTrack = track;
+    const el = getBgm(track);
+    if (!el) return;
+    if (bgmWanted && !muted) {
+      el.play().catch(() => {});
     }
   },
   stop() {

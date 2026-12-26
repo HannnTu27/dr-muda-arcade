@@ -115,7 +115,7 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState('');
   const toastTimerRef = useRef(null);
 
-  // Auto-start cozy Clinic Waiting Room BGM on first user gesture
+  // Auto-start BGM on first user gesture & switch tracks between Main Menu and Clinic
   useEffect(() => {
     const unlock = () => bgm.start();
     window.addEventListener('pointerdown', unlock, { once: true });
@@ -125,6 +125,14 @@ export default function App() {
       window.removeEventListener('keydown', unlock);
     };
   }, []);
+
+  useEffect(() => {
+    if (screen === 'playing') {
+      bgm.setTrack('clinic');
+    } else if (screen === 'menu') {
+      bgm.setTrack('menu');
+    }
+  }, [screen]);
 
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
@@ -168,7 +176,7 @@ export default function App() {
     phaseTimerRef.current = setTimeout(() => setPatientPhase('seated'), 680);
     sfx.patientArrive();
     sfx.patientWalk();
-    bgm.start();
+    bgm.start('clinic');
   }, []);
 
   const startSession = useCallback((overrideDay = null) => {
@@ -545,7 +553,7 @@ export default function App() {
           </span>
           <span className="hud-title">
             {screen === 'menu'
-              ? 'DR. MUDA ARCADE'
+              ? 'DOKTER UMUM SIMULATOR'
               : mode === 'story'
               ? `HARI ${selectedDay}`
               : mode === 'endless'
